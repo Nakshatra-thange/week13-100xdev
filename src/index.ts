@@ -4,11 +4,25 @@ import { burnTokens, mintTokens, sendNativeTokens } from './mintTokens';
 
 const app = express();
 
+const HELIUS_RESPONSE ={
+    "nativeTransfers":[{
+     "fromUserAccount":"8XPovF32Ya1aJcoxbJLNrNGToRwvAQMzkTuQY81pk857", 
+    "toUserAccount":"G6WVXCkT7xatjdAwqFAbFRmheVsQ5SEatX1Ew2ZDBZrU", 
+    "amount":10000000}]}
+
+const VAULT ="G6WVXCkT7xatjdAwqFAbFRmheVsQ5SEatX1Ew2ZDBZrU";
+
 
 app.post('/helius', async(req, res) => {
-    const fromAddress = req.body.fromAddress;
-    const toAddress = req.body.toAddress;
-    const amount = req.body.amount;
+
+    const incomingTx= HELIUS_RESPONSE.nativeTransfers.find(x=>x.toUserAccount===VAULT)
+    if (!incomingTx){
+        res.json({message:"processed"})
+        return
+    }
+    const fromAddress = incomingTx.fromUserAccount;
+    const toAddress = VAULT;
+    const amount = incomingTx.amount;
     const type = "received_native_sol";
 
     if (type === "received_native_sol") {
